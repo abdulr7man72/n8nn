@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+
+<h1 class="text-2xl font-bold mb-6">📊 Laporan Penjualan</h1>
+
+<!-- Filters -->
+<form class="bg-white p-4 rounded shadow mb-6 flex gap-4" method="GET">
+  <input name="date" placeholder="YYYY/MM/DD"
+    value="<%= filters.date || '' %>"
+    class="border px-3 py-2 rounded">
+
+  <input name="month" placeholder="YYYY/MM"
+    value="<%= filters.month || '' %>"
+    class="border px-3 py-2 rounded">
+
+  <input name="cabang" placeholder="Cabang"
+    value="<%= filters.cabang || '' %>"
+    class="border px-3 py-2 rounded">
+
+  <button class="bg-blue-600 text-white px-4 py-2 rounded">
+    Filter
+  </button>
+</form>
+
+<!-- Table -->
+<div class="bg-white rounded shadow overflow-x-auto">
+<table class="w-full text-sm">
+<thead class="bg-gray-200">
+<tr>
+  <th>Date</th>
+  <th>Cabang</th>
+  <th>Platform</th>
+  <th class="text-right">Net</th>
+  <th class="text-right">Komisi</th>
+</tr>
+</thead>
+
+<tbody>
+<%
+let totalNet = 0;
+let totalFee = 0;
+%>
+
+<% data.forEach(item => { %>
+  <% Object.entries(item.source || {}).forEach(([platform, info]) => { 
+      totalNet += info.uangBersih || 0;
+      totalFee += info.komisi || 0;
+  %>
+<tr class="border-b">
+  <td><%= item.date %></td>
+  <td><%= item.cabang %></td>
+  <td class="capitalize"><%= platform %></td>
+  <td class="text-right">
+    Rp <%= (info.uangBersih || 0).toLocaleString('id-ID') %>
+  </td>
+  <td class="text-right text-red-600">
+    Rp <%= (info.komisi || 0).toLocaleString('id-ID') %>
+  </td>
+</tr>
+<% }) %>
+<% }) %>
+</tbody>
+</table>
+</div>
+
+<!-- Summary -->
+<div class="mt-6 bg-white p-4 rounded shadow">
+  <p>💰 Total Net:
+    <strong>Rp <%= totalNet.toLocaleString('id-ID') %></strong>
+  </p>
+  <p>📉 Total Komisi:
+    <strong>Rp <%= totalFee.toLocaleString('id-ID') %></strong>
+  </p>
+</div>
+
+</body>
+</html>

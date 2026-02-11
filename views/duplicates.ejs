@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Duplicate Invoices</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+
+<h1 class="text-2xl font-bold mb-4">⚠️ Duplicate Invoices</h1>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-3 gap-4 mb-6">
+  <div class="bg-white p-4 rounded shadow">
+    <p class="text-gray-500">Total Records</p>
+    <p class="text-xl font-bold"><%= totalDocs %></p>
+  </div>
+
+  <div class="bg-white p-4 rounded shadow border-l-4 border-red-500">
+    <p class="text-gray-500">Total Duplicates</p>
+    <p class="text-xl font-bold text-red-600">
+      <%= totalDuplicates %>
+    </p>
+  </div>
+
+  <div class="bg-white p-4 rounded shadow border-l-4 border-green-500">
+    <p class="text-gray-500">Total Valid</p>
+    <p class="text-xl font-bold text-green-600">
+      <%= totalNonDuplicates %>
+    </p>
+  </div>
+</div>
+
+<!-- Duplicate Blocks -->
+<% duplicates.forEach(d => { %>
+  <div class="bg-white p-4 rounded shadow mb-8">
+
+    <h2 class="font-bold text-red-600 mb-3">
+      Code: <%= d._id %> (x<%= d.count %>)
+    </h2>
+
+    <table class="w-full text-sm border">
+      <thead class="bg-gray-200">
+        <tr>
+          <th>Date</th>
+          <th>Cabang</th>
+          <th>Platform</th>
+          <th class="text-right">Net</th>
+          <th class="text-right">Komisi</th>
+          <th class="text-center">Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% d.docs.forEach((doc, index) => { %>
+          <% Object.entries(doc.source || {}).forEach(([platform, info]) => { %>
+
+          <tr class="border-b <%= index === 0 ? 'bg-green-50' : 'bg-red-50' %>">
+            <td><%= doc.date %></td>
+            <td><%= doc.cabang %></td>
+            <td class="capitalize"><%= platform %></td>
+
+            <td class="text-right">
+              Rp <%= (info.uangBersih || 0).toLocaleString('id-ID') %>
+            </td>
+
+            <td class="text-right text-red-600">
+              Rp <%= (info.komisi || 0).toLocaleString('id-ID') %>
+            </td>
+
+            <td class="text-center">
+              <% if (index !== 0) { %>
+                <form method="POST" action="/duplicates/delete/<%= doc._id %>"
+                      onsubmit="return confirm('حذف الفاتورة المكررة؟')">
+                  <button
+                    class="bg-red-600 text-white px-3 py-1 rounded text-xs">
+                    Delete
+                  </button>
+                </form>
+              <% } else { %>
+                <span class="text-green-600 text-xs font-semibold">
+                  VALID
+                </span>
+              <% } %>
+            </td>
+          </tr>
+
+          <% }) %>
+        <% }) %>
+      </tbody>
+    </table>
+
+  </div>
+<% }) %>
+
+</body>
+</html>
